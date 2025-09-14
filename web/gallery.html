@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gallery - TechTigers</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    #gallery {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    .gallery-cell {
+      position: relative;
+      width: 100%;
+      padding-top: 100%; /* square */
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .gallery-cell img {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .gallery-cell:hover img {
+      transform: scale(1.05);
+    }
+
+    /* Lightbox overlay */
+    #lightbox {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      top: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.95);
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+    }
+    #lightbox img {
+      max-width: 90%;
+      max-height: 80%;
+      border-radius: 8px;
+      box-shadow: 0 0 20px rgba(255,255,255,0.5);
+    }
+    #lightbox .controls {
+      position: absolute;
+      top: 50%;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      transform: translateY(-50%);
+      color: white;
+      font-size: 3em;
+      font-weight: bold;
+      user-select: none;
+    }
+    #lightbox .controls span {
+      cursor: pointer;
+      padding: 0 20px;
+    }
+    #lightbox .close {
+      position: absolute;
+      top: 15px;
+      right: 25px;
+      font-size: 2em;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">🐯 TechTigers</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="about.html">About</a>
+      <a href="competition.html">Competition</a>
+      <a href="gallery.html">Gallery</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <section class="content">
+    <h1>Gallery</h1>
+    <p>Click a photo to view it fullscreen. Use arrows to browse!</p>
+    <div id="gallery"></div>
+  </section>
+
+  <footer>
+    <p>© 2025 TechTigers | FIRST LEGO League</p>
+  </footer>
+
+  <!-- Lightbox -->
+  <div id="lightbox">
+    <span class="close">&times;</span>
+    <img id="lightbox-img" src="" alt="Fullscreen">
+    <div class="controls">
+      <span id="prev">&#10094;</span>
+      <span id="next">&#10095;</span>
+    </div>
+  </div>
+
+  <!-- Load gallery array -->
+  <script src="gallery.js"></script>
+
+  <!-- JS for gallery & lightbox -->
+  <script>
+    const container = document.getElementById("gallery");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightbox-img");
+    const closeBtn = document.querySelector("#lightbox .close");
+    const nextBtn = document.getElementById("next");
+    const prevBtn = document.getElementById("prev");
+
+    let currentIndex = 0;
+
+    // Render thumbnails
+    galleryImages.forEach((src, index) => {
+      const div = document.createElement("div");
+      div.className = "gallery-cell";
+      const img = document.createElement("img");
+      img.src = src;
+      img.alt = "Gallery Image";
+      div.appendChild(img);
+
+      div.addEventListener("click", () => {
+        openLightbox(index);
+      });
+
+      container.appendChild(div);
+    });
+
+    function openLightbox(index) {
+      currentIndex = index;
+      lightbox.style.display = "flex";
+      lightboxImg.src = galleryImages[currentIndex];
+    }
+
+    function closeLightbox() {
+      lightbox.style.display = "none";
+    }
+
+    function showNext() {
+      currentIndex = (currentIndex + 1) % galleryImages.length;
+      lightboxImg.src = galleryImages[currentIndex];
+    }
+
+    function showPrev() {
+      currentIndex = (currentIndex - 1 + galleryImages.length) % galleryImages.length;
+      lightboxImg.src = galleryImages[currentIndex];
+    }
+
+    closeBtn.addEventListener("click", closeLightbox);
+    nextBtn.addEventListener("click", showNext);
+    prevBtn.addEventListener("click", showPrev);
+
+    // Also allow keyboard arrows + Esc
+    document.addEventListener("keydown", (e) => {
+      if (lightbox.style.display === "flex") {
+        if (e.key === "ArrowRight") showNext();
+        if (e.key === "ArrowLeft") showPrev();
+        if (e.key === "Escape") closeLightbox();
+      }
+    });
+  </script>
+</body>
+</html>
